@@ -1,0 +1,103 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.0.2'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'org.openapi.generator' version '7.10.0'
+}
+
+group = 'com.drgtn'
+version = '0.0.1-SNAPSHOT'
+description = 'A simple Spring Boot service, that is able to calculate any possible land route from one country to another.'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+ext {
+	set('springCloudVersion', "2025.1.0")
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter'
+
+	// Spring Web (REST API)
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+
+	// OpenFeign for external HTTP calls
+	implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+
+	// Caching support
+	implementation 'org.springframework.boot:spring-boot-starter-cache'
+	implementation 'com.github.ben-manes.caffeine:caffeine'
+
+	// Swagger v3 annotations (for OpenAPI Generator + Springdoc)
+	implementation 'io.swagger.core.v3:swagger-annotations:2.2.41'
+
+	// Jackson Nullable (for OpenAPI Generator)
+	implementation 'org.openapitools:jackson-databind-nullable:0.2.6'
+
+	// Springdoc OpenAPI (Swagger UI)
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.1'
+
+	// Validation
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+	// Jackson (for generated models)
+	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
+	// Lombok
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.boot:spring-boot-webmvc-test'
+	testImplementation 'org.springframework.cloud:spring-cloud-contract-wiremock'
+    testImplementation("org.springframework.boot:spring-boot-resttestclient:4.0.2")
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+	}
+}
+
+openApiGenerate {
+	generatorName = "spring"
+	inputSpec = "$rootDir/api-spec.yaml"
+	outputDir = layout.buildDirectory.dir("generated").get().asFile.path
+	apiPackage = "com.drgtn.land_router.api"
+	modelPackage = "com.drgtn.land_router.model.dto"
+	configOptions = [
+		dateLibrary: "java8",
+		interfaceOnly: "true",
+		skipDefaultInterface: "true",
+		useTags: "true",
+		useJakartaEe: "true",
+		useSpringBoot3: "true"
+	]
+}
+
+sourceSets {
+	main {
+		java {
+			srcDir layout.buildDirectory.dir("generated/src/main/java")
+		}
+	}
+}
+
+tasks.named('compileJava') {
+	dependsOn tasks.openApiGenerate
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}

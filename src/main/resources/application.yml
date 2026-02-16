@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: land-router
+  cache:
+    cache-names: countries
+    caffeine:
+      spec: maximumSize=300,expireAfterWrite=1h
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 5000
+            read-timeout: 10000
+
+feign:
+  retry:
+    period: 1000
+    max-period: 3000
+    max-attempts: 3
+
+server:
+  port: 8080
+
+mledoze:
+  countries:
+    api-endpoint: https://raw.githubusercontent.com/mledoze/countries
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.drgtn.land_router: INFO
+    org.springframework.cloud.openfeign: DEBUG

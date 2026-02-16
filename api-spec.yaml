@@ -1,0 +1,101 @@
+openapi: 3.0.3
+info:
+  title: Land Router API
+  description: API for calculating land routes between countries
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local development server
+
+paths:
+  /routing/{origin}/{destination}:
+    get:
+      tags:
+        - Routing
+      operationId: getRoute
+      summary: Calculate land route between two countries
+      description: Returns the shortest land route from origin to destination country using country codes (CCA3)
+      parameters:
+        - name: origin
+          in: path
+          required: true
+          description: Origin country code (CCA3 format, e.g., CZE)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z]{3}$'
+        - name: destination
+          in: path
+          required: true
+          description: Destination country code (CCA3 format, e.g., ITA)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z]{3}$'
+      responses:
+        '200':
+          description: Route successfully calculated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteResponse'
+        '400':
+          description: No land route exists between the countries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: One or both country codes not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    RouteResponse:
+      type: object
+      required:
+        - route
+      properties:
+        route:
+          type: array
+          description: List of country codes (CCA3) representing the land route from origin to destination
+          items:
+            type: string
+          example: ["CZE", "AUT", "ITA"]
+
+    ErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of when the error occurred
+        status:
+          type: integer
+          description: HTTP status code
+          example: 404
+        error:
+          type: string
+          description: HTTP status reason phrase
+          example: "Not Found"
+        message:
+          type: string
+          description: Detailed error message
+          example: "Country not found: XYZ"
+        path:
+          type: string
+          description: Request path that caused the error
+          example: "/api/v1/routing/CZE/XYZ"
